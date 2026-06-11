@@ -46,7 +46,7 @@ html, body {
   border-radius: 8px;
 }
 
-#hp-text, #score-text, #progress-text {
+#hp-text, #skips-text, #score-text, #progress-text {
   font-size: 14px;
   white-space: nowrap;
 }
@@ -120,6 +120,41 @@ html, body {
 .option-btn:disabled {
   cursor: default;
   opacity: 0.7;
+}
+
+#actions-area {
+  display: flex;
+  justify-content: center;
+  padding: 0 16px 14px;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+#skip-btn {
+  padding: 10px 28px;
+  font-size: 16px;
+  font-weight: 600;
+  border: 2px solid #9b59b6;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #6c3483, #4a235a);
+  color: #eee;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+#skip-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #8e44ad, #6c3483);
+  border-color: #bb8fce;
+  transform: translateY(-2px);
+}
+
+#skip-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+#skip-btn:disabled {
+  cursor: default;
+  opacity: 0.4;
 }
 
 #overlay {

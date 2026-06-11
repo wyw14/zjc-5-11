@@ -7,21 +7,21 @@ const hpBar = document.getElementById('hp-bar');
 const hpText = document.getElementById('hp-text');
 const scoreText = document.getElementById('score-text');
 const progressText = document.getElementById('progress-text');
+const skipsText = document.getElementById('skips-text');
 const skipBtn = document.getElementById('skip-btn');
-const skipCountText = document.getElementById('skip-count');
 const overlay = document.getElementById('overlay');
 const overlayTitle = document.getElementById('overlay-title');
 const overlayMsg = document.getElementById('overlay-msg');
 const startBtn = document.getElementById('start-btn');
 const MAX_HP = 5;
-const MAX_SKIP = 3;
+const MAX_SKIPS = 3;
 let hp = MAX_HP;
 let score = 0;
 let currentIndex = 0;
+let skipsLeft = MAX_SKIPS;
+let skippedCount = 0;
 let questions = [];
 let isLocked = false;
-let skipCount = MAX_SKIP;
-let skippedCount = 0;
 let particles = [];
 let warrior;
 let monster;
@@ -273,10 +273,10 @@ function updateHUD() {
     const pct = (hp / MAX_HP) * 100;
     hpBar.style.width = pct + '%';
     hpText.textContent = `❤️ ${hp} / ${MAX_HP}`;
+    skipsText.textContent = `⏭️ ${skipsLeft} / ${MAX_SKIPS}`;
     scoreText.textContent = `🏆 ${score}`;
     progressText.textContent = `${currentIndex} / ${questions.length}`;
-    skipCountText.textContent = `剩余跳过：${skipCount} 次`;
-    skipBtn.disabled = skipCount <= 0 || isLocked;
+    skipBtn.disabled = skipsLeft <= 0 || isLocked;
 }
 function showQuestion() {
     if (currentIndex >= questions.length) {
@@ -308,7 +308,7 @@ async function startGame() {
     hp = MAX_HP;
     score = 0;
     currentIndex = 0;
-    skipCount = MAX_SKIP;
+    skipsLeft = MAX_SKIPS;
     skippedCount = 0;
     particles = [];
     damageFlash = 0;
@@ -387,27 +387,30 @@ function handleAnswer(idx) {
     }, correct ? 800 : 1000);
 }
 function handleSkip() {
-    if (isLocked || skipCount <= 0 || currentIndex >= questions.length)
+    if (isLocked || currentIndex >= questions.length || skipsLeft <= 0)
         return;
     isLocked = true;
-    skipCount--;
+    skipsLeft--;
     skippedCount++;
-    optionBtns.forEach((btn) => {
+    optionBtns.forEach((btn, i) => {
         btn.disabled = true;
+        if (questions[currentIndex].options[i] === questions[currentIndex].correctAnswer) {
+            btn.classList.add('correct');
+        }
     });
-    monster.hitFlash = 6;
-    spawnParticles(monster.x, monster.y - 10, 12, '#9b59b6');
+    monster.hitFlash = 8;
     setTimeout(() => {
         monster.alive = false;
         monster.dying = true;
         monster.deathTimer = 0;
-        spawnParticles(monster.x, monster.y - 10, 15, '#8e44ad');
-    }, 150);
+        spawnParticles(monster.x, monster.y - 10, 20, '#9b59b6');
+        spawnParticles(monster.x, monster.y - 10, 10, '#8e44ad');
+    }, 200);
     currentIndex++;
     updateHUD();
     setTimeout(() => {
         showQuestion();
-    }, 600);
+    }, 800);
 }
 optionBtns.forEach((btn, i) => {
     btn.addEventListener('click', () => handleAnswer(i));

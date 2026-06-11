@@ -13,15 +13,20 @@ const hpBar = document.getElementById('hp-bar')!;
 const hpText = document.getElementById('hp-text')!;
 const scoreText = document.getElementById('score-text')!;
 const progressText = document.getElementById('progress-text')!;
+const skipsText = document.getElementById('skips-text')!;
+const skipBtn = document.getElementById('skip-btn') as HTMLButtonElement;
 const overlay = document.getElementById('overlay')!;
 const overlayTitle = document.getElementById('overlay-title')!;
 const overlayMsg = document.getElementById('overlay-msg')!;
 const startBtn = document.getElementById('start-btn')!;
 
 const MAX_HP = 5;
+const MAX_SKIPS = 3;
 let hp = MAX_HP;
 let score = 0;
 let currentIndex = 0;
+let skipsLeft = MAX_SKIPS;
+let skippedCount = 0;
 let questions: Question[] = [];
 let isLocked = false;
 
@@ -320,8 +325,10 @@ function updateHUD() {
   const pct = (hp / MAX_HP) * 100;
   hpBar.style.width = pct + '%';
   hpText.textContent = `❤️ ${hp} / ${MAX_HP}`;
+  skipsText.textContent = `⏭️ ${skipsLeft} / ${MAX_SKIPS}`;
   scoreText.textContent = `🏆 ${score}`;
   progressText.textContent = `${currentIndex} / ${questions.length}`;
+  skipBtn.disabled = skipsLeft <= 0 || isLocked;
 }
 
 function showQuestion() {
@@ -360,6 +367,8 @@ async function startGame() {
   hp = MAX_HP;
   score = 0;
   currentIndex = 0;
+  skipsLeft = MAX_SKIPS;
+  skippedCount = 0;
   particles = [];
   damageFlash = 0;
   initPositions();
@@ -383,10 +392,10 @@ function endGame() {
   overlay.classList.remove('hidden');
   if (hp <= 0) {
     overlayTitle.textContent = '💀 勇士倒下了';
-    overlayMsg.textContent = `最终得分：${score}  |  已答：${currentIndex} 题`;
+    overlayMsg.textContent = `最终得分：${score}  |  已答：${currentIndex} 题  |  跳过：${skippedCount} 题`;
   } else {
     overlayTitle.textContent = '🎉 通关！';
-    overlayMsg.textContent = `全部 ${questions.length} 题完成！得分：${score}`;
+    overlayMsg.textContent = `全部 ${questions.length} 题完成！得分：${score}  |  跳过：${skippedCount} 题`;
   }
   startBtn.textContent = '再来一局';
 }
@@ -442,9 +451,43 @@ function handleAnswer(idx: number) {
   }, correct ? 800 : 1000);
 }
 
+function handleSkip() {
+  if (isLocked || currentIndex >= questions.length || skipsLeft <= 0) return;
+  isLocked = true;
+
+  skipsLeft--;
+  skippedCount++;
+
+  optionBtns.forEach((btn, i) => {
+    btn.disabled = true;
+    if (questions[currentIndex].options[i] === questions[currentIndex].correctAnswer) {
+      btn.classList.add('correct');
+    }
+  });
+
+  monster.hitFlash = 8;
+
+  setTimeout(() => {
+    monster.alive = false;
+    monster.dying = true;
+    monster.deathTimer = 0;
+    spawnParticles(monster.x, monster.y - 10, 20, '#9b59b6');
+    spawnParticles(monster.x, monster.y - 10, 10, '#8e44ad');
+  }, 200);
+
+  currentIndex++;
+  updateHUD();
+
+  setTimeout(() => {
+    showQuestion();
+  }, 800);
+}
+
 optionBtns.forEach((btn, i) => {
   btn.addEventListener('click', () => handleAnswer(i));
 });
+
+skipBtn.addEventListener('click', handleSkip);
 
 startBtn.addEventListener('click', startGame);
 
